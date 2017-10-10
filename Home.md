@@ -56,6 +56,19 @@ bedtools intersect -c -a all.merged.filtered.bed -b $1/* > all.merged.filtered.c
 ```
 Where $1 directory of the input files and $2 is the output directory
 
+#### Converting Chromosome names to Chromosome Numbers
+In R, use the following script:
+```
+N = read.table("all.merged.counts.bed", stringsAsFactors = FALSE)
+for( i in 1:22){
+  chr = paste("chr",i,sep = "")
+  N[N[,1] == chr,1] = as.character(i)
+}
+N[N[,1] == "chrX",1] = "23"
+N[N[,1] == "chrY",1] = "24"
+N[N[,1] == "chrMt",1] = "25"
 
+write.table(x = N, file = "all.merged.counts.updated.bed", quote = FALSE, row.names = FALSE, col.names = FALSE)
+```
 
 
