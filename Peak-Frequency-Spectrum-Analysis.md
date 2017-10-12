@@ -19,11 +19,25 @@ bedtools intersect -u -a M_N_only.bed -b Cell_T.consensus.bed > M_N_T.common.bed
 rm M_only.bed M_N_only.bed
 ````
 
+#### Unify bed intervals for all bed files
+Create a bash file with the following code:
+```
+#!/bin/bash
+Files=$1
+echo $Files
+for i in $Files/*
+do
+name=$(basename $i)
+bedtools intersect -a all.merged.filtered.bed  -b $i -u > $2/$name
+done
+```
+Where $1 directory of the input files and $2 is the output directory. Do this for the 3 cell types.
+
 #### Find the Cell Type Specific Frequencies for the Common Peaks
 ````
-bedtools intersect -c -a M_N_T.common.bed -b Cell_M.consensus.bed > Cell_M.common.counts.bed
-bedtools intersect -c -a M_N_T.common.bed -b Cell_N.consensus.bed > Cell_N.common.counts.bed
-bedtools intersect -c -a M_N_T.common.bed -b Cell_T.consensus.bed > Cell_T.common.counts.bed
+bedtools intersect -c -a M_N_T.common.bed -b $1/* > Cell_M.common.counts.bed
+bedtools intersect -c -a M_N_T.common.bed -b $2/* > Cell_N.common.counts.bed
+bedtools intersect -c -a M_N_T.common.bed -b $3/* > Cell_T.common.counts.bed
 ````
-
+Where 1$ is the directory for the M bed files, $2 for N, $3 for T.
 
