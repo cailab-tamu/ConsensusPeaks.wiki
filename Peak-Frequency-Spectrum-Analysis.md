@@ -1,5 +1,5 @@
 #### Down-Sampling
-To compare peak frequencies across cell types, the number of samples should be the same in all cell lines. Find the cell type with the smallest number of samples (e.g. X samples), then choose the first X samples from the other cell types. 
+To compare peak frequencies across cell types, the number of samples should be the same in all cell lines. Find the cell type with the smallest number of samples (e.g. X samples), then choose the first X samples from the other cell types. Find the within cell type consensus peaks according to the procedure in the "Generating the Consensus Peak Frequencies" wiki.
 
 #### Merge the Peaks Between All Cell Types
 Use bedtools to merge the consensus peaks of all cell types:
