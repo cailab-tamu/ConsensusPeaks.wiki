@@ -7,5 +7,6 @@ Use bedtools to merge the consensus peaks of all cell types:
 cat Cell_M.consensus.bed Cell_N.consensus.bed Cell_T.consensus.bed > all.consensus.bed
 sort -k 1,1 -k2,2n all.consensus.bed > all.consensus.sorted.bed
 bedtools merge -i all.consensus.sorted.bed > M_N_T.consensus.merged.bed
+````
 
 
