@@ -1,5 +1,3 @@
-## Generating consensus Peak Frequencies
-
 #### Change Bigbed to Bed
 
 Create a bash file with the following code
