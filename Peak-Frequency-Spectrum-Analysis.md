@@ -17,6 +17,7 @@ bedtools intersect -u -a M_N_T.consensus.merged.bed -b Cell_M.consensus.bed > M_
 bedtools intersect -u -a M_only.bed -b Cell_N.consensus.bed > M_N_only.bed
 bedtools intersect -u -a M_N_only.bed -b Cell_T.consensus.bed > M_N_T.common.bed
 rm M_only.bed M_N_only.bed
+````
 
 #### Find the Cell Type Specific Frequencies for the Common Peaks
 ````
