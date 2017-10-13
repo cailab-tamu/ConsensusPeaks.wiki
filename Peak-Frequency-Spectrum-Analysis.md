@@ -41,3 +41,23 @@ bedtools intersect -c -a M_N_T.common.bed -b $3/* > Cell_T.common.counts.bed
 ````
 Where 1$ is the directory for the M bed files, $2 for N, $3 for T.
 
+##### Comparing Peak Frequencies Across Cell Types:
+In R, use the following code to produce the side-by-side frequency bar plot:
+````
+M_ac = read.table("Cell_M_common.counts.bed")
+N_ac = read.table("Cell_N_common.counts.bed")
+T_ac = read.table("Cell_T_common.counts.bed")
+
+hist_M_ac = hist(M_ac[,4],breaks = 20)
+hist_N_ac = hist(N_ac[,4],breaks = 20)
+hist_T_ac = hist(T_ac[,4],breaks = 20)
+
+
+ac_counts = rbind(hist_M_ac$counts,hist_N_ac$counts, hist_T_ac$counts)
+
+ac_freq = ac_counts/nrow(M_ac)
+rownames(ac_freq) = c("M", "N", "T")
+colnames(ac_freq) = paste(round(hist_M_ac$mids/145*100), rep("%", 15))
+barplot(ac_freq, beside=T,  main="H3K27ac", col=gray.colors(3), ylim=c(0,0.4) ,cex.axis = 0.8, cex.names = 0.8)
+legend("topright", legend=rownames(ac_freq), fill=gray.colors(3), cex=0.75)
+`````
