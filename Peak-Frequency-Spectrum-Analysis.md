@@ -48,9 +48,9 @@ M_ac = read.table("Cell_M_common.counts.bed")
 N_ac = read.table("Cell_N_common.counts.bed")
 T_ac = read.table("Cell_T_common.counts.bed")
 
-hist_M_ac = hist(M_ac[,4],breaks = 20)
-hist_N_ac = hist(N_ac[,4],breaks = 20)
-hist_T_ac = hist(T_ac[,4],breaks = 20)
+hist_M_ac = hist(M_ac[,4],breaks = 15)
+hist_N_ac = hist(N_ac[,4],breaks = 15)
+hist_T_ac = hist(T_ac[,4],breaks = 15)
 
 
 ac_counts = rbind(hist_M_ac$counts,hist_N_ac$counts, hist_T_ac$counts)
