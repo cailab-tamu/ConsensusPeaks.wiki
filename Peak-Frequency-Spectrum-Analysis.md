@@ -116,3 +116,27 @@ ggplot(N_T_counts, aes(x=N, y=T)) +
   labs(x = "N Cell Peak Frequency", y = "T Cell Peak Frequency", title = "H3K4me1")
 
 ````
+
+#### Finding The Nearest Gene to Each Peak
+````
+gene_table=read.table("UCSC_Main_on_Human__wgEncodeGencodeBasicV20_(genome).bed", stringsAsFactors = F)
+
+
+nearest_gene = cbind(rep("", nrow(M_ac)), rep(NA, nrow(M_ac)))
+for( chr in unique(M_ac[,1])){
+  genes = gene_table[gene_table[,1]==chr,]
+  peaks = which(M_ac[,1]==chr)
+  
+  for( p in peaks){
+    diff = genes[,2] - M_ac[p,3]
+    if(sum(diff>0) == 0)
+      next()
+    positive = which(diff>0)
+    minimum = which.min(diff[positive] )
+    cg = positive[minimum]
+    nearest_gene[p,1] = genes[cg,4]    
+    nearest_gene[p,2] = diff[cg]    
+  }
+  
+}
+````
