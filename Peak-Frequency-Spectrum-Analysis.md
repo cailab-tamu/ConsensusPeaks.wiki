@@ -61,3 +61,20 @@ colnames(ac_freq) = paste(round(hist_M_ac$mids/145*100), rep("%", 15))
 barplot(ac_freq, beside=T,  main="H3K27ac", col=gray.colors(3), ylim=c(0,0.4) ,cex.axis = 0.8, cex.names = 0.8)
 legend("topright", legend=rownames(ac_freq), fill=gray.colors(3), cex=0.75)
 `````
+
+##### Finding Top Shared Peaks within Samples
+````
+Top_M_ac = M_ac[M_ac[,4]>(147*0.9),1:3]
+Top_N_ac = N_ac[N_ac[,4]>(147*0.9),1:3]
+Top_T_ac = T_ac[T_ac[,4]>(147*0.9),1:3]
+
+Top_N_me = N_me[N_me[,4]>(110*0.9),1:3]
+Top_T_me = T_me[T_me[,4]>(110*0.9),1:3]
+
+
+write.table(file = "../../../res/Top_Shared_M_ac", Top_M_ac, quote = F, row.names = F, col.names = F)
+write.table(file = "../../../res/Top_Shared_N_ac", Top_N_ac, quote = F, row.names = F, col.names = F)
+write.table(file = "../../../res/Top_Shared_T_ac", Top_T_ac, quote = F, row.names = F, col.names = F)
+write.table(file = "../../../res/Top_Shared_N_me", Top_N_me, quote = F, row.names = F, col.names = F)
+write.table(file = "../../../res/Top_Shared_T_me", Top_T_me, quote = F, row.names = F, col.names = F)
+````
