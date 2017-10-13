@@ -73,9 +73,9 @@ Top_N_me = N_me[N_me[,4]>(110*0.9),1:3]
 Top_T_me = T_me[T_me[,4]>(110*0.9),1:3]
 
 
-write.table(file = "../../../res/Top_Shared_M_ac", Top_M_ac, quote = F, row.names = F, col.names = F)
-write.table(file = "../../../res/Top_Shared_N_ac", Top_N_ac, quote = F, row.names = F, col.names = F)
-write.table(file = "../../../res/Top_Shared_T_ac", Top_T_ac, quote = F, row.names = F, col.names = F)
-write.table(file = "../../../res/Top_Shared_N_me", Top_N_me, quote = F, row.names = F, col.names = F)
-write.table(file = "../../../res/Top_Shared_T_me", Top_T_me, quote = F, row.names = F, col.names = F)
+write.table(file = "Top_Shared_M_ac", Top_M_ac, quote = F, row.names = F, col.names = F)
+write.table(file = "res/Top_Shared_N_ac", Top_N_ac, quote = F, row.names = F, col.names = F)
+write.table(file = "res/Top_Shared_T_ac", Top_T_ac, quote = F, row.names = F, col.names = F)
+write.table(file = "res/Top_Shared_N_me", Top_N_me, quote = F, row.names = F, col.names = F)
+write.table(file = "res/Top_Shared_T_me", Top_T_me, quote = F, row.names = F, col.names = F)
 ````
