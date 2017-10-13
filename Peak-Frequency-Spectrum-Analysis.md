@@ -79,3 +79,40 @@ write.table(file = "res/Top_Shared_T_ac", Top_T_ac, quote = F, row.names = F, co
 write.table(file = "res/Top_Shared_N_me", Top_N_me, quote = F, row.names = F, col.names = F)
 write.table(file = "res/Top_Shared_T_me", Top_T_me, quote = F, row.names = F, col.names = F)
 ````
+
+#### Scatter Plots for Comparing Peak Frequencies Across Cell Types
+````
+
+p1 = M_N_counts = data.frame(M = M_ac[,4],N=  N_ac[,4])
+ggplot(M_N_counts, aes(x=M, y=N)) +
+  geom_point(shape=19,      # Use solid circles
+             alpha=1/4) +     # 1/4 opacity
+geom_smooth(method=lm)  + # Add linear regression line 
+labs(x = "M Cell Peak Frequency", y = "N Cell Peak Frequency", title = "H3K27ac")
+
+
+p2 = M_T_counts = data.frame(M = M_ac[,4],T=  T_ac[,4])
+ggplot(M_T_counts, aes(x=M, y=T)) +
+  geom_point(shape=19,      # Use solid circles
+             alpha=1/4) +     # 1/4 opacity
+  geom_smooth(method=lm)  + # Add linear regression line 
+  labs(x = "M Cell Peak Frequency", y = "T Cell Peak Frequency", title = "H3K27ac")
+
+
+p3 = N_T_counts = data.frame(N = N_ac[,4],T=  T_ac[,4])
+ggplot(N_T_counts, aes(x=N, y=T)) +
+  geom_point(shape=19,      # Use solid circles
+             alpha=1/4) +     # 1/4 opacity
+  geom_smooth(method=lm)  + # Add linear regression line 
+  labs(x = "N Cell Peak Frequency", y = "T Cell Peak Frequency", title = "H3K27ac")
+
+
+
+p4 = N_T_counts = data.frame(N = N_me[,4],T=  T_me[,4])
+ggplot(N_T_counts, aes(x=N, y=T)) +
+  geom_point(shape=19,      # Use solid circles
+             alpha=1/4) +     # 1/4 opacity
+  geom_smooth(method=lm)  + # Add linear regression line 
+  labs(x = "N Cell Peak Frequency", y = "T Cell Peak Frequency", title = "H3K4me1")
+
+````
