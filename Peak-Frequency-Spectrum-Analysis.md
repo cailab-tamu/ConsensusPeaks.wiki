@@ -165,7 +165,6 @@ gene_table = getBM(attributes=c('chromosome_name', 'start_position', 'end_positi
 
 #### Comparing Peaks with Nearby Genes to Peaks that are far from Genes (distance 300Kb)
 ````
-# Near-Far gene analysis
 n_near_genes = rep(0, nrow(M_ac))
 for( chr in unique(M_ac[,1])){
   genes = gene_table[paste("chr",gene_table[,1],sep="")==chr,]
@@ -179,3 +178,23 @@ for( chr in unique(M_ac[,1])){
 }
 ````
 The n_near_genes will store how many genes are near each peak.
+
+
+#### House Keeping Gene Analysis
+````
+HKG_table=read.table("HK_genes.txt", stringsAsFactors = F)
+HKG_info = gene_table[gene_table[,4]%in%HKG_table[,1],] 
+n_near_HKG_genes = rep(0, nrow(M_ac))
+for( chr in unique(M_ac[,1])){
+  genes = HKG_info[paste("chr",HKG_info[,1],sep="")==chr,]
+  peaks = which(M_ac[,1]==chr)
+  
+  for( p in peaks){
+    diff = abs(genes[,2] - 0.5*(M_ac[p,3]+M_ac[p,2]))
+    cg = sum(diff<300000)#genes[ diff<1000000 ,1]
+    n_near_HKG_genes[p] = cg
+  }
+}
+````
+Similarly n_near_HKG_genes will return the number of house-keeping genes within 300Kb of the peak
+
