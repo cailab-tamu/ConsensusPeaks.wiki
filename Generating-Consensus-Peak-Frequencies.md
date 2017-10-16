@@ -28,7 +28,7 @@ sort -k 1,1 -k2,2n all.bed > all.sorted.bed
 ```
 #### Merge intervals
 ```
-bedtools merge -i all.sorted.bed > all.merged.bed
+bedtools merge -d 1000 -i all.sorted.bed > all.merged.bed
 ```
 #### Filter out blacklist intervals
 ```
