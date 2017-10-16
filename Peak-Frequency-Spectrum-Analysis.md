@@ -60,9 +60,9 @@ colnames(ac_freq) = paste(round(hist_M_ac_com$mids/145*100), rep("%", 15))
 barplot(ac_freq, beside=T,  main="H3K27ac", col=gray.colors(3), ylim=c(0,0.4) ,cex.axis = 0.8, cex.names = 0.8, xlab = "Peak Shared Between Percent Samples", ylab = "% Peaks" )
 legend("topleft", legend=rownames(ac_freq), fill=gray.colors(3), cex=0.6)
 ````
-This plots the Count Histogram of the peaks that are shared by all three cell types. 
-![](\\a361-y\TERRA_1T_X\ahmads_workbench\blueprint_peaks\res\wiki\MNC_ac_hist)
+This plots the Count Histogram of the peaks that are shared by all three cell types for H3K27ac. 
 
+Then find histogram of peaks that are only found in one or two cell types:
 ````
 T_ac_spec = T_ac[M_ac[,4] == 0 & N_ac[,4] == 0 & T_ac[,4] != 0,]
 N_ac_spec = N_ac[M_ac[,4] == 0 & N_ac[,4] != 0 & T_ac[,4] == 0,]
@@ -74,7 +74,9 @@ N_T_ac_spec = N_ac[M_ac[,4] == 0 & N_ac[,4] != 0 & T_ac[,4] != 0,]
 
 ac_spec = c(M=nrow(M_ac_spec),N = nrow(N_ac_spec), T = nrow(T_ac_spec), NT = nrow(N_T_ac_spec), MT = nrow(M_T_ac_spec), MN = nrow(M_N_ac_spec) )
 barplot(ac_spec/nrow(M_ac),ylim=c(0,0.45))
-
+````
+Repeat same process for H3K4me1
+````
 N_me = read.table("Cell_N_me_counts.bed",stringsAsFactors = F)
 T_me = read.table("Cell_T_me_counts.bed", stringsAsFactors = F)
 del = N_me[,4] == 0 | T_me[,4] == 0
@@ -100,7 +102,6 @@ barplot(me_spec/nrow(N_me), ylim=c(0,0.3))
 
 ##### Finding Top Shared Peaks within Samples
 ````
-
 Top_M_ac = M_ac[M_ac[,4]==147,1:3]
 Top_N_ac = N_ac[N_ac[,4]==147,1:3]
 Top_T_ac = T_ac[T_ac[,4]==147,1:3]
@@ -154,26 +155,27 @@ ggplot(N_T_counts, aes(x=N, y=T)) +
 ````
 
 ## Analyzing Genes According to Group
-#### Comparing Peaks with Nearby Genes to Peaks that are far from Genes (distance 100Kb)
+
+Get gene list first:
 ````
-gene_table=read.table("UCSC_Main_on_Human__wgEncodeGencodeBasicV20_(genome).bed", stringsAsFactors = F)
+ensembl = useEnsembl(biomart="ensembl", dataset="hsapiens_gene_ensembl")
+gene_table = getBM(attributes=c('chromosome_name', 'start_position', 'end_position','hgnc_symbol','ensembl_gene_id'), mart = ensembl)
+````
 
 
-nearest_gene = cbind(rep("", nrow(M_ac)), rep(NA, nrow(M_ac)))
+#### Comparing Peaks with Nearby Genes to Peaks that are far from Genes (distance 300Kb)
+````
+# Near-Far gene analysis
+n_near_genes = rep(0, nrow(M_ac))
 for( chr in unique(M_ac[,1])){
-  genes = gene_table[gene_table[,1]==chr,]
+  genes = gene_table[paste("chr",gene_table[,1],sep="")==chr,]
   peaks = which(M_ac[,1]==chr)
   
   for( p in peaks){
-    diff = genes[,2] - M_ac[p,3]
-    if(sum(diff>0) == 0)
-      next()
-    positive = which(diff>0)
-    minimum = which.min(diff[positive] )
-    cg = positive[minimum]
-    nearest_gene[p,1] = genes[cg,4]    
-    nearest_gene[p,2] = diff[cg]    
+    diff = abs(genes[,2] - 0.5*(M_ac[p,3]+M_ac[p,2]))
+    cg = sum(diff<300000)
+    n_near_genes[p] = cg
   }
-  
 }
 ````
+The n_near_genes will store how many genes are near each peak.
