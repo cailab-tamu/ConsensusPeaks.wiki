@@ -1,24 +1,16 @@
-### PFS Analysis Across Cell Types
-#### Down-Sampling
+## PFS Analysis Across Cell Types
+### Down-Sampling
 To compare peak frequencies across cell types, the number of samples should be the same in all cell lines. Find the cell type with the smallest number of samples (e.g. X samples), then choose the first X samples from the other cell types. Find the within cell type consensus peaks according to the procedure in the "Generating the Consensus Peak Frequencies" wiki.
 
+### Find Peak Counts for each Cell Type
 #### Merge the Peaks Between All Cell Types
 Use bedtools to merge the consensus peaks of all cell types:
 ````
-cat Cell_M.consensus.bed Cell_N.consensus.bed Cell_T.consensus.bed > all.consensus.bed
+cat Cell_M_ac.consensus.bed Cell_N_ac.consensus.bed Cell_T_ac.consensus.bed Cell_N_me.consensus.bed Cell_T_me.consensus.bed > all.consensus.bed
 sort -k 1,1 -k2,2n all.consensus.bed > all.consensus.sorted.bed
 bedtools merge -i all.consensus.sorted.bed > M_N_T.consensus.merged.bed
 ````
 
-
-#### Find The Common Peaks Between All Cell Types
-Use bedtools intersect to find the peaks that exist in all cell types concurrently:
-````
-bedtools intersect -u -a M_N_T.consensus.merged.bed -b Cell_M.consensus.bed > M_only.bed
-bedtools intersect -u -a M_only.bed -b Cell_N.consensus.bed > M_N_only.bed
-bedtools intersect -u -a M_N_only.bed -b Cell_T.consensus.bed > M_N_T.common.bed
-rm M_only.bed M_N_only.bed
-````
 
 #### Unify bed intervals for all bed files
 Create a bash file with the following code:
@@ -36,48 +28,91 @@ Where $1 directory of the input files and $2 is the output directory. Do this fo
 
 #### Find the Cell Type Specific Frequencies for the Common Peaks
 ````
-bedtools intersect -c -a M_N_T.common.bed -b $1/* > Cell_M.common.counts.bed
-bedtools intersect -c -a M_N_T.common.bed -b $2/* > Cell_N.common.counts.bed
-bedtools intersect -c -a M_N_T.common.bed -b $3/* > Cell_T.common.counts.bed
+bedtools intersect -c -a all.common.bed -b $1/* > Cell_M_ac.common.counts.bed
+bedtools intersect -c -a all.common.bed -b $2/* > Cell_N_ac.common.counts.bed
+bedtools intersect -c -a all.common.bed -b $3/* > Cell_T_ac.common.counts.bed
+bedtools intersect -c -a all.common.bed -b $4/* > Cell_N_me.common.counts.bed
+bedtools intersect -c -a all.common.bed -b $5/* > Cell_T_me.common.counts.bed
 ````
-Where 1$ is the directory for the M bed files, $2 for N, $3 for T.
+Where 1$ is the directory for the M_ac bed files, $2 & $4 for N, $3 & $5 for T.
 
-##### Comparing Peak Frequencies Across Cell Types:
+### Comparing Peak Frequencies Across Cell Types:
 In R, use the following code to produce the side-by-side frequency bar plot:
 ````
-M_ac = read.table("Cell_M_common.counts.bed")
-N_ac = read.table("Cell_N_common.counts.bed")
-T_ac = read.table("Cell_T_common.counts.bed")
+M_ac = read.table("Cell_M_ac_counts.bed", stringsAsFactors = F)
+N_ac = read.table("Cell_N_ac_counts.bed", stringsAsFactors = F)
+T_ac = read.table("Cell_T_ac_counts.bed", stringsAsFactors = F)
 
-hist_M_ac = hist(M_ac[,4],breaks = 15)
-hist_N_ac = hist(N_ac[,4],breaks = 15)
-hist_T_ac = hist(T_ac[,4],breaks = 15)
+del = M_ac[,4] == 0 | N_ac[,4] == 0 | T_ac[,4] == 0
+T_ac_com = T_ac[!del,]
+N_ac_com = N_ac[!del,]
+M_ac_com = M_ac[!del,]
 
+hist_M_ac_com = hist(M_ac_com[,4],breaks = 15)
+hist_N_ac_com = hist(N_ac_com[,4],breaks = 15)
+hist_T_ac_com = hist(T_ac_com[,4],breaks = 15)
 
-ac_counts = rbind(hist_M_ac$counts,hist_N_ac$counts, hist_T_ac$counts)
+ac_counts_com = rbind(hist_M_ac_com$counts,hist_N_ac_com$counts, hist_T_ac_com$counts)
 
-ac_freq = ac_counts/nrow(M_ac)
+ac_freq = ac_counts_com/nrow(M_ac)
 rownames(ac_freq) = c("M", "N", "T")
-colnames(ac_freq) = paste(round(hist_M_ac$mids/145*100), rep("%", 15))
-barplot(ac_freq, beside=T,  main="H3K27ac", col=gray.colors(3), ylim=c(0,0.4) ,cex.axis = 0.8, cex.names = 0.8)
-legend("topright", legend=rownames(ac_freq), fill=gray.colors(3), cex=0.75)
+colnames(ac_freq) = paste(round(hist_M_ac_com$mids/145*100), rep("%", 15))
+barplot(ac_freq, beside=T,  main="H3K27ac", col=gray.colors(3), ylim=c(0,0.4) ,cex.axis = 0.8, cex.names = 0.8, xlab = "Peak Shared Between Percent Samples", ylab = "% Peaks" )
+legend("topleft", legend=rownames(ac_freq), fill=gray.colors(3), cex=0.6)
+````
+This plots the Count Histogram of the peaks that are shared by all three cell types. 
+![](\\a361-y\TERRA_1T_X\ahmads_workbench\blueprint_peaks\res\wiki\MNC_ac_hist)
+
+T_ac_spec = T_ac[M_ac[,4] == 0 & N_ac[,4] == 0 & T_ac[,4] != 0,]
+N_ac_spec = N_ac[M_ac[,4] == 0 & N_ac[,4] != 0 & T_ac[,4] == 0,]
+M_ac_spec = M_ac[M_ac[,4] != 0 & N_ac[,4] == 0 & T_ac[,4] == 0,]
+
+M_N_ac_spec = M_ac[M_ac[,4] != 0 & N_ac[,4] != 0 & T_ac[,4] == 0,]
+M_T_ac_spec = M_ac[M_ac[,4] != 0 & N_ac[,4] == 0 & T_ac[,4] != 0,]
+N_T_ac_spec = N_ac[M_ac[,4] == 0 & N_ac[,4] != 0 & T_ac[,4] != 0,]
+
+ac_spec = c(M=nrow(M_ac_spec),N = nrow(N_ac_spec), T = nrow(T_ac_spec), NT = nrow(N_T_ac_spec), MT = nrow(M_T_ac_spec), MN = nrow(M_N_ac_spec) )
+barplot(ac_spec/nrow(M_ac),ylim=c(0,0.45))
+
+N_me = read.table("Cell_N_me_counts.bed",stringsAsFactors = F)
+T_me = read.table("Cell_T_me_counts.bed", stringsAsFactors = F)
+del = N_me[,4] == 0 | T_me[,4] == 0
+
+T_me_com = T_me[!del, ]
+N_me_com = N_me[!del, ]
+
+hist_N_me_com = hist(N_me_com[,4],breaks = 10)
+hist_T_me_com = hist(T_me_com[,4],breaks = 10)
+me_counts_com = rbind(hist_N_me_com$counts, hist_T_me_com$counts)
+
+me_freq = me_counts_com/nrow(N_me)
+rownames(me_freq) = c("N", "T")
+colnames(me_freq) = paste(round(hist_N_me_com$mids/110*100), rep("%", 11))
+barplot(me_freq, beside=T,  main="H3K4me1", col=gray.colors(2), ylim=c(0,0.4) ,cex.axis = 0.8, cex.names = 0.8, xlab = "Peak Shared Between Percent Samples", ylab = "% Peaks" )
+legend("topleft", legend=rownames(me_freq), fill=gray.colors(2), cex=0.6)
+
+T_me_spec = T_me[del & T_me[,4] != 0,]
+N_me_spec = N_me[del & N_me[,4] != 0,]
+me_spec = c(N = nrow(N_me_spec), T = nrow(T_me_spec))
+barplot(me_spec/nrow(N_me), ylim=c(0,0.3))
 `````
 
 ##### Finding Top Shared Peaks within Samples
 ````
-Top_M_ac = M_ac[M_ac[,4]>(147*0.9),1:3]
-Top_N_ac = N_ac[N_ac[,4]>(147*0.9),1:3]
-Top_T_ac = T_ac[T_ac[,4]>(147*0.9),1:3]
 
-Top_N_me = N_me[N_me[,4]>(110*0.9),1:3]
-Top_T_me = T_me[T_me[,4]>(110*0.9),1:3]
+Top_M_ac = M_ac[M_ac[,4]==147,1:3]
+Top_N_ac = N_ac[N_ac[,4]==147,1:3]
+Top_T_ac = T_ac[T_ac[,4]==147,1:3]
 
+Top_N_me = N_me[N_me[,4]==110,1:3]
+Top_T_me = T_me[T_me[,4]==110,1:3]
 
-write.table(file = "Top_Shared_M_ac", Top_M_ac, quote = F, row.names = F, col.names = F)
-write.table(file = "res/Top_Shared_N_ac", Top_N_ac, quote = F, row.names = F, col.names = F)
-write.table(file = "res/Top_Shared_T_ac", Top_T_ac, quote = F, row.names = F, col.names = F)
-write.table(file = "res/Top_Shared_N_me", Top_N_me, quote = F, row.names = F, col.names = F)
-write.table(file = "res/Top_Shared_T_me", Top_T_me, quote = F, row.names = F, col.names = F)
+write.table(file = "../../../../res/100_Top_Shared_updated_M_ac", Top_M_ac, quote = F, row.names = F, col.names = F)
+write.table(file = "../../../../res/100_Top_Shared_updated_N_ac", Top_N_ac, quote = F, row.names = F, col.names = F)
+write.table(file = "../../../../res/100_Top_Shared_updated_T_ac", Top_T_ac, quote = F, row.names = F, col.names = F)
+write.table(file = "../../../../res/100_Top_Shared_updated_N_me", Top_N_me, quote = F, row.names = F, col.names = F)
+write.table(file = "../../../../res/100_Top_Shared_updated_T_me", Top_T_me, quote = F, row.names = F, col.names = F)
+
 ````
 
 #### Scatter Plots for Comparing Peak Frequencies Across Cell Types
@@ -117,7 +152,8 @@ ggplot(N_T_counts, aes(x=N, y=T)) +
 
 ````
 
-#### Finding The Nearest Gene to Each Peak
+## Analyzing Genes According to Group
+#### Comparing Peaks with Nearby Genes to Peaks that are far from Genes (distance 100Kb)
 ````
 gene_table=read.table("UCSC_Main_on_Human__wgEncodeGencodeBasicV20_(genome).bed", stringsAsFactors = F)
 
