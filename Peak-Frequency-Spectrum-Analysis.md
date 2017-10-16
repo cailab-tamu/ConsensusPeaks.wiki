@@ -63,6 +63,7 @@ legend("topleft", legend=rownames(ac_freq), fill=gray.colors(3), cex=0.6)
 This plots the Count Histogram of the peaks that are shared by all three cell types. 
 ![](\\a361-y\TERRA_1T_X\ahmads_workbench\blueprint_peaks\res\wiki\MNC_ac_hist)
 
+````
 T_ac_spec = T_ac[M_ac[,4] == 0 & N_ac[,4] == 0 & T_ac[,4] != 0,]
 N_ac_spec = N_ac[M_ac[,4] == 0 & N_ac[,4] != 0 & T_ac[,4] == 0,]
 M_ac_spec = M_ac[M_ac[,4] != 0 & N_ac[,4] == 0 & T_ac[,4] == 0,]
