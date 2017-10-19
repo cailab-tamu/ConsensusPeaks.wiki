@@ -1,5 +1,6 @@
 After generating the peak counts for each cell type, we ran the following analysis to identify the differences in peak counts between cell types.
 
+### Side-by-side Histograms 
 We first generated the side-by-side frequency bar plot for H3K27ac peaks for all three cell types. We Only considered the peaks that are common between the 3 cell types. That is, all 3 cell types should have at least one sample having the peak. 
 ````
 M_ac = read.table("Cell_M_ac_counts.bed", stringsAsFactors = F)
@@ -63,9 +64,10 @@ me_spec = c(N = nrow(N_me_spec), T = nrow(T_me_spec))
 barplot(me_spec/nrow(N_me), ylim=c(0,0.3))
 `````
 
+### Pairwise Scatter Plots
 We also used scatter plots to produce a pairwise comparison between cell types. For H3K27ac we created the following three plots: 
 
-Cell N counts vs Cell M counts
+####Cell N counts vs Cell M counts
 ````
 p1 = M_N_counts = data.frame(M = M_ac[,4],N=  N_ac[,4])
 ggplot(M_N_counts, aes(x=M, y=N)) +
@@ -75,7 +77,7 @@ geom_smooth(method=lm)  + # Add linear regression line
 labs(x = "M Cell Peak Frequency", y = "N Cell Peak Frequency", title = "H3K27ac")
 ````
 
-Cell T counts vs Cell M counts:
+####Cell T counts vs Cell M counts:
 ````
 p2 = M_T_counts = data.frame(M = M_ac[,4],T=  T_ac[,4])
 ggplot(M_T_counts, aes(x=M, y=T)) +
@@ -86,7 +88,7 @@ ggplot(M_T_counts, aes(x=M, y=T)) +
 ````
 
 
-Cell T counts vs Cell N counts:
+####Cell T counts vs Cell N counts:
 ````
 p3 = N_T_counts = data.frame(N = N_ac[,4],T=  T_ac[,4])
 ggplot(N_T_counts, aes(x=N, y=T)) +
@@ -96,7 +98,7 @@ ggplot(N_T_counts, aes(x=N, y=T)) +
   labs(x = "N Cell Peak Frequency", y = "T Cell Peak Frequency", title = "H3K27ac")
 ````
 
-For H3K4me1 we created one plot for Cell T vs Cell N:
+####For H3K4me1 we created one plot for Cell T vs Cell N:
 ````
 p4 = N_T_counts = data.frame(N = N_me[,4],T=  T_me[,4])
 ggplot(N_T_counts, aes(x=N, y=T)) +
