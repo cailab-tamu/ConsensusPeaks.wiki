@@ -40,7 +40,7 @@ bedtools intersect -v -a all.merged.bed -b blacklist.bed > all.merged.filtered.b
 #### Converting Chromosome names to Chromosome Numbers
 If needed, you can convert the chromosome numbers from "chr##" to "##" using the following R script:
 ```
-N = read.table("all.merged.counts.bed", stringsAsFactors = FALSE)
+N = read.table("all.merged.bed", stringsAsFactors = FALSE)
 for( i in 1:22){
   chr = paste("chr",i,sep = "")
   N[N[,1] == chr,1] = as.character(i)
@@ -49,7 +49,7 @@ N[N[,1] == "chrX",1] = "23"
 N[N[,1] == "chrY",1] = "24"
 N[N[,1] == "chrMt",1] = "25"
 
-write.table(x = N, file = "all.merged.counts.updated.bed", quote = FALSE, row.names = FALSE, col.names = FALSE)
+write.table(x = N, file = "all.merged.updated.bed", quote = FALSE, row.names = FALSE, col.names = FALSE)
 ```
 
 
