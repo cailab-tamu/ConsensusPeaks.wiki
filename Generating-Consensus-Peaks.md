@@ -36,28 +36,9 @@ bedtools merge -d 1000 -i all.sorted.bed > all.merged.bed
 ```
 bedtools intersect -v -a all.merged.bed -b blacklist.bed > all.merged.filtered.bed
 ```
-#### Unify bed intervals for all bed files
-Create a bash file with the following code:
-```
-#!/bin/bash
-Files=$1
-echo $Files
-for i in $Files/*
-do
-name=$(basename $i)
-bedtools intersect -a all.merged.filtered.bed  -b $i -u > $2/$name
-done
-```
-Where $1 directory of the input files and $2 is the output directory
-
-#### Compute the consensus Peak Frequencies
-```
-bedtools intersect -c -a all.merged.filtered.bed -b $1/* > all.merged.filtered.counts.bed
-```
-Where $1 directory of the input files and $2 is the output directory
 
 #### Converting Chromosome names to Chromosome Numbers
-In R, use the following script:
+If needed, you can convert the chromosome numbers from "chr##" to "##" using the following R script:
 ```
 N = read.table("all.merged.counts.bed", stringsAsFactors = FALSE)
 for( i in 1:22){
